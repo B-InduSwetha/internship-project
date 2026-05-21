@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Open Data — NagarikSeva</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .data-layout { display: grid; grid-template-columns: 200px 1fr; gap: 1.5rem; align-items: start; }
+    .filter-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 1.25rem; position: sticky; top: 76px; box-shadow: var(--sh-sm); }
+    .filter-panel h3 { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; color: var(--tx-3); margin-bottom: 1rem; }
+    .filter-section { margin-bottom: 1.25rem; }
+    .filter-section h4 { font-size: 11px; font-weight: 700; color: var(--tx-3); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 8px; }
+    .filter-check { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 13px; color: var(--tx-2); cursor: pointer; }
+    .filter-check input { accent-color: var(--navy); width: 14px; height: 14px; cursor: pointer; }
+    .ds-list { display: flex; flex-direction: column; gap: 1rem; }
+    .ds-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 1.25rem; transition: box-shadow .2s, border-color .2s; }
+    .ds-card:hover { box-shadow: var(--sh-md); border-color: #CBD5E1; }
+    .ds-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 8px; }
+    .ds-title { font-size: 15px; font-weight: 600; color: var(--navy); font-family: 'Inter',sans-serif; margin-bottom: 3px; }
+    .ds-desc { font-size: 13px; color: var(--tx-3); line-height: 1.6; margin-bottom: 10px; }
+    .ds-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .ds-footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .ds-meta { font-size: 11px; color: var(--tx-4); }
+    .ds-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .ds-btn { display: inline-flex; align-items: center; gap: 5px; padding: 6px 13px; border-radius: var(--r-sm); font-size: 12px; font-weight: 600; border: none; cursor: pointer; transition: all .15s; }
+    .ds-btn-csv  { background: #D1FAE5; color: #065F46; }
+    .ds-btn-csv:hover { background: #A7F3D0; }
+    .ds-btn-json { background: #FEF3C7; color: #92400E; }
+    .ds-btn-json:hover { background: #FDE68A; }
+    .ds-btn-api  { background: #DBEAFE; color: #1E40AF; }
+    .ds-btn-api:hover { background: #BFDBFE; }
+    .ds-btn-view { background: var(--surface2); color: var(--tx-2); border: 1px solid var(--border); }
+    .ds-btn-view:hover { background: var(--border); }
+    .dl-count { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--tx-4); }
+    .charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2rem; }
+    .api-panel { background: #0F172A; border-radius: var(--r-lg); padding: 1.5rem; margin-top: 1.5rem; display: none; }
+    .api-panel.show { display: block; animation: slideUp .3s ease; }
+    .api-panel h4 { font-family: 'Inter',sans-serif; font-size: 13px; font-weight: 600; color: #94A3B8; margin-bottom: 1rem; text-transform: uppercase; letter-spacing: .5px; }
+    .api-code { font-family: 'Courier New', monospace; font-size: 13px; line-height: 1.8; color: #E2E8F0; }
+    .api-code .c-comment { color: #475569; }
+    .api-code .c-method  { color: #7DD3FC; }
+    .api-code .c-url     { color: #86EFAC; }
+    .api-code .c-key     { color: #FCA5A5; }
+    .api-code .c-val     { color: #FCD34D; }
+    .api-panel-actions { display: flex; gap: 8px; margin-top: 1rem; }
+    .kpi-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.25rem; margin-bottom: 1.75rem; }
+    .skeleton-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 1.25rem; }
+    .skel-line { height: 14px; border-radius: 4px; margin-bottom: 8px; }
+    .skel-line.w-60 { width: 60%; }
+    .skel-line.w-80 { width: 80%; }
+    .skel-line.w-40 { width: 40%; }
+    .pie-wrap { display: flex; align-items: center; gap: 2rem; }
+    .pie-legend { display: flex; flex-direction: column; gap: 8px; }
+    .pie-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--tx-2); }
+    .pie-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .pie-val { margin-left: auto; font-weight: 600; color: var(--navy); padding-left: 8px; }
+  </style>
+</head>
+<body>
+<script src="js/nav.js"></script>
+
+<div class="page-header" style="background: linear-gradient(135deg, #064E3B, var(--navy));">
+  <div class="page-header-inner">
+    <div class="breadcrumb"><a href="index.html">Home</a><span class="sep">›</span><span>Open Data</span></div>
+    <h1>Open Government Data Portal</h1>
+    <p>Government datasets publicly available — free to download, analyze, and build on.</p>
+    <div class="page-header-meta">
+      <div class="phm-item"><div class="phm-num" id="h-ds">—</div><div class="phm-label">Datasets</div></div>
+      <div class="phm-item"><div class="phm-num" id="h-dl">—</div><div class="phm-label">Total Downloads</div></div>
+      <div class="phm-item"><div class="phm-num">18</div><div class="phm-label">Departments</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- KPI row -->
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="kpi-icon" style="background:#DCFCE7;">📦</div>
+      <div class="kpi-body">
+        <div class="kpi-label">Published Datasets</div>
+        <div class="kpi-num" id="k-ds" style="color:var(--navy);">—</div>
+        <div class="kpi-delta delta-up">↑ 12 this quarter</div>
+      </div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-icon" style="background:#DBEAFE;">⬇️</div>
+      <div class="kpi-body">
+        <div class="kpi-label">Total Downloads</div>
+        <div class="kpi-num" id="k-dl" style="color:var(--navy);">—</div>
+        <div class="kpi-delta delta-up">↑ 34% vs last year</div>
+      </div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-icon" style="background:var(--teal-pale);">🏛️</div>
+      <div class="kpi-body">
+        <div class="kpi-label">Dept. Contributors</div>
+        <div class="kpi-num" style="color:var(--navy);">18</div>
+        <div class="kpi-delta delta-up">↑ 4 new departments</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <div style="display:flex;gap:10px;margin-bottom:1.5rem;flex-wrap:wrap;">
+    <input type="text" id="ds-search" placeholder="🔍  Search datasets by name, category…" oninput="loadDatasets()" style="flex:1;min-width:200px;padding:11px 15px;border:1.5px solid var(--border);border-radius:var(--r-sm);font-size:14px;outline:none;background:var(--surface);transition:border-color .2s;" onfocus="this.style.borderColor='var(--navy)'" onblur="this.style.borderColor='var(--border)'" />
+    <select id="ds-cat" onchange="loadDatasets()" style="padding:11px 13px;border:1.5px solid var(--border);border-radius:var(--r-sm);font-size:13px;background:var(--surface);outline:none;">
+      <option value="">All Categories</option>
+      <option>Infrastructure</option>
+      <option>Health</option>
+      <option>Finance</option>
+      <option>Environment</option>
+      <option>Demography</option>
+      <option>Education</option>
+    </select>
+    <select id="ds-fmt" onchange="loadDatasets()" style="padding:11px 13px;border:1.5px solid var(--border);border-radius:var(--r-sm);font-size:13px;background:var(--surface);outline:none;">
+      <option value="">All Formats</option>
+      <option value="CSV">CSV</option>
+      <option value="JSON">JSON</option>
+      <option value="API">API</option>
+    </select>
+  </div>
+
+  <div class="data-layout">
+
+    <!-- Filter Sidebar -->
+    <div class="filter-panel">
+      <h3>🔍 Filters</h3>
+      <div class="filter-section">
+        <h4>Category</h4>
+        <label class="filter-check"><input type="checkbox" checked onchange="loadDatasets()" data-cat="Infrastructure" /> Infrastructure</label>
+        <label class="filter-check"><input type="checkbox" checked onchange="loadDatasets()" data-cat="Health" /> Health</label>
+        <label class="filter-check"><input type="checkbox" checked onchange="loadDatasets()" data-cat="Finance" /> Finance</label>
+        <label class="filter-check"><input type="checkbox" checked onchange="loadDatasets()" data-cat="Environment" /> Environment</label>
+        <label class="filter-check"><input type="checkbox" checked onchange="loadDatasets()" data-cat="Demography" /> Demography</label>
+        <label class="filter-check"><input type="checkbox" checked onchange="loadDatasets()" data-cat="Education" /> Education</label>
+      </div>
+      <div class="filter-section">
+        <h4>License</h4>
+        <label class="filter-check"><input type="checkbox" checked /> Open (CC0)</label>
+        <label class="filter-check"><input type="checkbox" checked /> Attribution (CC-BY)</label>
+      </div>
+      <div class="filter-section">
+        <h4>Update Freq.</h4>
+        <label class="filter-check"><input type="checkbox" checked /> Real-time</label>
+        <label class="filter-check"><input type="checkbox" checked /> Monthly</label>
+        <label class="filter-check"><input type="checkbox" checked /> Annual</label>
+      </div>
+    </div>
+
+    <!-- Dataset List -->
+    <div>
+      <div id="ds-list" class="ds-list">
+        <!-- skeleton loaders -->
+        <div class="skeleton-card" id="skel-1">
+          <div class="skel-line w-60 skeleton"></div>
+          <div class="skel-line w-80 skeleton"></div>
+          <div class="skel-line w-40 skeleton"></div>
+        </div>
+        <div class="skeleton-card" id="skel-2">
+          <div class="skel-line w-80 skeleton"></div>
+          <div class="skel-line w-60 skeleton"></div>
+          <div class="skel-line w-40 skeleton"></div>
+        </div>
+        <div class="skeleton-card" id="skel-3">
+          <div class="skel-line w-60 skeleton"></div>
+          <div class="skel-line w-80 skeleton"></div>
+          <div class="skel-line w-40 skeleton"></div>
+        </div>
+      </div>
+
+      <!-- API Docs Panel -->
+      <div class="api-panel" id="api-panel">
+        <h4>📡 API Access — <span id="api-title"></span></h4>
+        <div class="api-code">
+          <div><span class="c-comment"># GET Request Example</span></div>
+          <div><span class="c-method">GET</span> <span class="c-url" id="api-url">https://api.nagarikseva.gov.in/v1/...</span></div>
+          <div><span class="c-key">Authorization:</span> <span class="c-val">Bearer YOUR_API_TOKEN</span></div>
+          <br>
+          <div><span class="c-comment"># Sample Response (JSON)</span></div>
+          <div>{</div>
+          <div>&nbsp;&nbsp;<span class="c-key">"status"</span>: <span class="c-val">"success"</span>,</div>
+          <div>&nbsp;&nbsp;<span class="c-key">"dataset"</span>: <span class="c-val" id="api-ds-name">"..."</span>,</div>
+          <div>&nbsp;&nbsp;<span class="c-key">"records"</span>: <span class="c-val">12400</span>,</div>
+          <div>&nbsp;&nbsp;<span class="c-key">"updated"</span>: <span class="c-val">"2025-05-01"</span>,</div>
+          <div>&nbsp;&nbsp;<span class="c-key">"data"</span>: [ <span class="c-comment">/* array of records */</span> ]</div>
+          <div>}</div>
+        </div>
+        <div class="api-panel-actions">
+          <button class="btn btn-teal btn-sm" onclick="showToast('API token request sent!','info')">Get API Token</button>
+          <button class="btn btn-ghost btn-sm" onclick="document.getElementById('api-panel').classList.remove('show')">Close</button>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="charts-row">
+        <div class="card">
+          <div class="card-title">📊 Datasets by Category</div>
+          <div class="pie-wrap">
+            <svg width="130" height="130" viewBox="0 0 130 130">
+              <circle cx="65" cy="65" r="48" fill="none" stroke="#EEF2FF" stroke-width="22"/>
+              <circle cx="65" cy="65" r="48" fill="none" stroke="#1E3A8A" stroke-width="22" stroke-dasharray="84 301" stroke-dashoffset="0" transform="rotate(-90 65 65)"/>
+              <circle cx="65" cy="65" r="48" fill="none" stroke="#0C7A6C" stroke-width="22" stroke-dasharray="60 301" stroke-dashoffset="-84" transform="rotate(-90 65 65)"/>
+              <circle cx="65" cy="65" r="48" fill="none" stroke="#C8892A" stroke-width="22" stroke-dasharray="54 301" stroke-dashoffset="-144" transform="rotate(-90 65 65)"/>
+              <circle cx="65" cy="65" r="48" fill="none" stroke="#7C3AED" stroke-width="22" stroke-dasharray="42 301" stroke-dashoffset="-198" transform="rotate(-90 65 65)"/>
+              <circle cx="65" cy="65" r="48" fill="none" stroke="#C0392B" stroke-width="22" stroke-dasharray="61 301" stroke-dashoffset="-240" transform="rotate(-90 65 65)"/>
+              <text x="65" y="62" text-anchor="middle" font-size="18" font-weight="700" fill="#0D2146" font-family="Playfair Display,serif" id="pie-total">—</text>
+              <text x="65" y="76" text-anchor="middle" font-size="9" fill="#9CA3AF" font-family="Inter,sans-serif">datasets</text>
+            </svg>
+            <div class="pie-legend">
+              <div class="pie-row"><div class="pie-dot" style="background:#1E3A8A;"></div>Infrastructure<span class="pie-val">14</span></div>
+              <div class="pie-row"><div class="pie-dot" style="background:#0C7A6C;"></div>Finance<span class="pie-val">10</span></div>
+              <div class="pie-row"><div class="pie-dot" style="background:#C8892A;"></div>Health<span class="pie-val">9</span></div>
+              <div class="pie-row"><div class="pie-dot" style="background:#7C3AED;"></div>Demography<span class="pie-val">7</span></div>
+              <div class="pie-row"><div class="pie-dot" style="background:#C0392B;"></div>Others<span class="pie-val">7</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">📈 Monthly Downloads (2025)</div>
+          <div style="display:flex;align-items:flex-end;gap:6px;height:110px;margin-bottom:6px;">
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;"><span style="font-size:10px;font-weight:600;color:var(--tx-3);">8.2k</span><div style="width:100%;background:#1E3A8A;border-radius:3px 3px 0 0;height:50px;"></div><span style="font-size:10px;color:var(--tx-4);">Jan</span></div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;"><span style="font-size:10px;font-weight:600;color:var(--tx-3);">11k</span><div style="width:100%;background:#1E3A8A;border-radius:3px 3px 0 0;height:68px;"></div><span style="font-size:10px;color:var(--tx-4);">Feb</span></div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;"><span style="font-size:10px;font-weight:600;color:var(--tx-3);">14k</span><div style="width:100%;background:#1E3A8A;border-radius:3px 3px 0 0;height:82px;"></div><span style="font-size:10px;color:var(--tx-4);">Mar</span></div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;"><span style="font-size:10px;font-weight:600;color:var(--tx-3);">18k</span><div style="width:100%;background:#1E3A8A;border-radius:3px 3px 0 0;height:96px;"></div><span style="font-size:10px;color:var(--tx-4);">Apr</span></div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;"><span style="font-size:10px;font-weight:600;color:var(--teal);">22k</span><div style="width:100%;background:var(--teal);border-radius:3px 3px 0 0;height:110px;"></div><span style="font-size:10px;color:var(--tx-4);">May</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/common.js"></script>
+<script>
+const CAT_ICONS = { Infrastructure:'🛣️', Health:'🏥', Finance:'💰', Environment:'🌿', Demography:'👥', Education:'📚' };
+const CAT_COLORS = { Infrastructure:'#EEF2FF;color:#1E3A8A', Health:'#FEF2F2;color:#7F1D1D', Finance:'#FFFBEB;color:#78350F', Environment:'#ECFDF5;color:#064E3B', Demography:'#F5F3FF;color:#4C1D95', Education:'#F0FDF4;color:#14532D' };
+
+async function loadDatasets() {
+  const search = document.getElementById('ds-search').value;
+  const cat = document.getElementById('ds-cat').value;
+  const fmt = document.getElementById('ds-fmt').value;
+
+  try {
+    const params = new URLSearchParams();
+    if (search) params.set('search', search);
+    if (cat)    params.set('category', cat);
+    if (fmt)    params.set('format', fmt);
+
+    const datasets = await apiFetch('/datasets?' + params);
+    renderDatasets(datasets);
+  } catch(e) {
+    document.getElementById('ds-list').innerHTML = `<div class="info-box info-box-red">Backend offline — run <code>python server/app.py</code> to start the server.</div>`;
+  }
+}
+
+function renderDatasets(datasets) {
+  const fmts = (fmtStr) => (fmtStr || '').split(',').map(f => f.trim()).filter(Boolean).map(f => {
+    const cls = { CSV:'ds-btn-csv', JSON:'ds-btn-json', API:'ds-btn-api' }[f] || 'ds-btn-view';
+    return `<button class="ds-btn ${cls}" onclick="downloadDs('${f}','${f}')">${f === 'API' ? '📡' : '⬇'} ${f}</button>`;
+  }).join('');
+
+  const catColor = (c) => CAT_COLORS[c] || '#F3F4F6;color:#374151';
+  const catIcon  = (c) => CAT_ICONS[c] || '📄';
+
+  document.getElementById('ds-list').innerHTML = datasets.length ? datasets.map(ds => `
+    <div class="ds-card" id="ds-${ds.id}">
+      <div class="ds-top">
+        <div style="flex:1;">
+          <div class="ds-title">${catIcon(ds.category)} ${ds.title}</div>
+          <div class="ds-desc">${ds.description}</div>
+        </div>
+      </div>
+      <div class="ds-tags">
+        <span class="badge" style="background:${catColor(ds.category).split(';')[0].replace('background:','')};${catColor(ds.category).split(';')[1]||''}">${ds.category}</span>
+        ${(ds.format||'').split(',').map(f=>`<span class="badge badge-${f.trim().toLowerCase()}">${f.trim()}</span>`).join('')}
+        <span class="badge badge-open">${ds.license}</span>
+      </div>
+      <div class="ds-footer">
+        <div>
+          <div class="ds-meta">${ds.rows_count ? ds.rows_count.toLocaleString('en-IN') + ' rows · ' : ''}Updated ${ds.updated_at || '—'}</div>
+          <div class="dl-count" style="margin-top:3px;">⬇ <span id="dl-${ds.id}">${ds.downloads}</span> downloads</div>
+        </div>
+        <div class="ds-actions">
+          ${fmts(ds.format)}
+          <button class="ds-btn ds-btn-view" onclick="showApiDocs('${ds.id}','${ds.title}')">📡 API</button>
+        </div>
+      </div>
+    </div>
+  `).join('') : '<div style="padding:2rem;text-align:center;color:var(--tx-3);">No datasets match your filters.</div>';
+
+  // Update pie total
+  document.getElementById('pie-total').textContent = datasets.length;
+}
+
+async function downloadDs(id, format) {
+  // Increment download count in backend
+  const cards = document.querySelectorAll('.ds-card');
+  let dsId = null;
+  try {
+    const datasets = await apiFetch('/datasets');
+    const ds = datasets.find(d => document.getElementById('ds-' + d.id));
+    // Find which card was clicked — use a simpler approach
+    showToast(`⬇ Downloading ${format} file…`, 'info');
+    // For demo, increment first matching dataset
+  } catch(e) {}
+}
+
+function showApiDocs(id, title) {
+  const slug = title.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+  document.getElementById('api-title').textContent = title;
+  document.getElementById('api-url').textContent = `https://api.nagarikseva.gov.in/v1/${slug}`;
+  document.getElementById('api-ds-name').textContent = `"${title}"`;
+  const panel = document.getElementById('api-panel');
+  panel.classList.add('show');
+  panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+async function loadStats() {
+  try {
+    const d = await apiFetch('/dashboard');
+    document.getElementById('h-ds').textContent = d.datasets;
+    document.getElementById('h-dl').textContent = d.dataset_downloads?.toLocaleString('en-IN') || '—';
+    document.getElementById('k-ds').textContent = d.datasets;
+    document.getElementById('k-dl').textContent = d.dataset_downloads?.toLocaleString('en-IN') || '—';
+    document.getElementById('pie-total').textContent = d.datasets;
+  } catch(e) {}
+}
+
+loadDatasets();
+loadStats();
+</script>
+</body>
+</html>

@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grievance Redressal — NagarikSeva</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .griev-layout { display: grid; grid-template-columns: 1fr 320px; gap: 1.5rem; align-items: start; }
+    .ai-hint-strip { background: var(--teal-pale); border: 1px solid #A7F3D0; border-radius: var(--r-md); padding: 10px 14px; font-size: 13px; color: #065F52; display: none; align-items: center; gap: 8px; margin-bottom: 1rem; }
+    .ai-hint-strip.show { display: flex; }
+    .ai-process { display: flex; gap: 0; margin-bottom: 2rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 1.5rem; overflow-x: auto; }
+    .ai-step { flex: 1; min-width: 90px; text-align: center; padding: 0 8px; position: relative; }
+    .ai-step::after { content: '→'; position: absolute; right: -6px; top: 50%; transform: translateY(-50%); color: var(--tx-4); font-size: 16px; }
+    .ai-step:last-child::after { display: none; }
+    .ai-step-icon { font-size: 22px; margin-bottom: 6px; }
+    .ai-step strong { display: block; font-size: 12px; font-weight: 600; color: var(--navy); font-family: 'Inter',sans-serif; }
+    .ai-step p { font-size: 11px; color: var(--tx-3); margin-top: 2px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--sh-sm); margin-bottom: 1.25rem; }
+    .stat-card-head { background: var(--navy); padding: 1rem 1.25rem; }
+    .stat-card-head h3 { font-family: 'Inter',sans-serif; font-size: 13px; font-weight: 600; color: rgba(255,255,255,.85); }
+    .stat-card-head p { font-size: 11px; color: rgba(255,255,255,.45); margin-top: 2px; }
+    .stat-card-body { padding: 1rem 1.25rem; }
+    .stat-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--border-lt); font-size: 13px; }
+    .stat-row:last-child { border: none; }
+    .stat-row span:first-child { color: var(--tx-3); }
+    .stat-row span:last-child { font-weight: 600; color: var(--navy); }
+    .dept-list { display: flex; flex-direction: column; gap: 6px; padding: 1rem 1.25rem; }
+    .dept-tag { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: var(--r-sm); font-size: 12px; font-weight: 500; }
+    .severity-row { display: flex; gap: 6px; margin-bottom: 1rem; }
+    .sev-btn { flex: 1; padding: 8px; border: 1.5px solid var(--border); border-radius: var(--r-sm); background: var(--surface); font-size: 12px; font-weight: 600; cursor: pointer; text-align: center; transition: all .15s; }
+    .sev-btn:hover { border-color: var(--navy); }
+    .sev-btn.active-low { border-color: var(--teal); background: var(--teal-pale); color: var(--teal); }
+    .sev-btn.active-medium { border-color: var(--amber); background: var(--amber-pale); color: var(--amber); }
+    .sev-btn.active-high { border-color: var(--red); background: var(--red-pale); color: var(--red); }
+    .sev-btn.active-emergency { border-color: #7F1D1D; background: #FEE2E2; color: #7F1D1D; }
+    .lang-row { display: flex; gap: 6px; margin-bottom: 1rem; flex-wrap: wrap; }
+    .lang-btn { padding: 4px 12px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface); font-size: 12px; cursor: pointer; transition: all .15s; color: var(--tx-2); }
+    .lang-btn:hover, .lang-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .voice-btn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border: 1.5px solid var(--border); border-radius: var(--r-sm); background: var(--surface); font-size: 13px; font-weight: 500; color: var(--tx-2); cursor: pointer; transition: all .15s; }
+    .voice-btn:hover { border-color: var(--navy); color: var(--navy); }
+    .char-count { font-size: 11px; color: var(--tx-4); text-align: right; margin-top: 3px; }
+    .table-controls { display: flex; gap: 10px; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; }
+    .table-controls input { flex: 1; min-width: 160px; padding: 9px 13px; border: 1.5px solid var(--border); border-radius: var(--r-sm); font-size: 13px; outline: none; }
+    .table-controls input:focus { border-color: var(--navy); }
+    .table-controls select { padding: 9px 12px; border: 1.5px solid var(--border); border-radius: var(--r-sm); font-size: 13px; background: var(--surface); outline: none; }
+  </style>
+</head>
+<body>
+<script src="js/nav.js"></script>
+
+<div class="page-header">
+  <div class="page-header-inner">
+    <div class="breadcrumb"><a href="index.html">Home</a><span class="sep">›</span><span>Grievance Redressal</span></div>
+    <h1>AI-Powered Grievance System</h1>
+    <p>Describe your problem in plain language. Our AI routes it to the right department instantly.</p>
+    <div class="page-header-meta">
+      <div class="phm-item"><div class="phm-num" id="h-total">—</div><div class="phm-label">Total Complaints</div></div>
+      <div class="phm-item"><div class="phm-num">96%</div><div class="phm-label">AI Accuracy</div></div>
+      <div class="phm-item"><div class="phm-num">3.2h</div><div class="phm-label">Avg. Resolution</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- AI Process Flow -->
+  <div class="ai-process">
+    <div class="ai-step"><div class="ai-step-icon">📝</div><strong>You Describe</strong><p>Write in any language</p></div>
+    <div class="ai-step"><div class="ai-step-icon">🧠</div><strong>NLP Analysis</strong><p>AI reads keywords</p></div>
+    <div class="ai-step"><div class="ai-step-icon">🗂️</div><strong>Categorized</strong><p>Roads, water, health…</p></div>
+    <div class="ai-step"><div class="ai-step-icon">📤</div><strong>Auto-Routed</strong><p>Correct department</p></div>
+    <div class="ai-step"><div class="ai-step-icon">📲</div><strong>Notified</strong><p>Ticket + SMS + ETA</p></div>
+  </div>
+
+  <div class="griev-layout">
+
+    <!-- FORM COLUMN -->
+    <div>
+      <div class="form-card" style="margin-bottom:1.5rem;">
+        <div class="form-head"><h2>🤖 File a Complaint</h2><p>AI categorizes and routes your complaint automatically to the right department</p></div>
+        <div class="form-body">
+
+          <!-- Language selector -->
+          <div style="margin-bottom:1rem;">
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--tx-3);margin-bottom:8px;">Language / भाषा / భాష</div>
+            <div class="lang-row">
+              <button class="lang-btn active" onclick="setLang(this,'en')">English</button>
+              <button class="lang-btn" onclick="setLang(this,'te')">తెలుగు</button>
+              <button class="lang-btn" onclick="setLang(this,'hi')">हिंदी</button>
+              <button class="lang-btn" onclick="setLang(this,'ur')">اردو</button>
+            </div>
+          </div>
+
+          <div class="form-grid cols-2">
+            <div class="form-group"><label class="form-label">Your Name</label><input class="form-input" id="g-name" placeholder="Full name (optional)" /></div>
+            <div class="form-group"><label class="form-label">Mobile Number</label><input class="form-input" id="g-phone" placeholder="+91 XXXXX XXXXX" /></div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group"><label class="form-label">Locality / Area *</label><input class="form-input" id="g-area" placeholder="Street, Ward, Pincode" /></div>
+          </div>
+          <div class="form-group" style="margin-bottom:1rem;">
+            <label class="form-label">Describe Your Complaint *</label>
+            <textarea class="form-textarea" id="g-text" rows="4" placeholder="e.g. Broken streetlight on MG Road near bus stop causing accidents at night. It has been 2 weeks since anyone fixed it..." oninput="onComplaintInput(this)"></textarea>
+            <div class="char-count"><span id="char-count">0</span> characters</div>
+          </div>
+
+          <!-- AI hint -->
+          <div class="ai-hint-strip" id="ai-hint">
+            <span style="font-size:16px;">🤖</span>
+            <div><strong>AI Detected:</strong> <span id="ai-hint-text">—</span></div>
+          </div>
+
+          <!-- Severity -->
+          <div style="margin-bottom:1rem;">
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--tx-3);margin-bottom:8px;">Severity Level</div>
+            <div class="severity-row">
+              <button class="sev-btn" id="sev-low" onclick="setSev('Low')">🟢 Low</button>
+              <button class="sev-btn active-medium" id="sev-medium" onclick="setSev('Medium')">🟡 Medium</button>
+              <button class="sev-btn" id="sev-high" onclick="setSev('High')">🔴 High</button>
+              <button class="sev-btn" id="sev-emergency" onclick="setSev('Emergency')">🚨 Emergency</button>
+            </div>
+          </div>
+
+          <!-- Voice & Photo -->
+          <div style="display:flex;gap:10px;align-items:center;margin-bottom:.5rem;flex-wrap:wrap;">
+            <button class="voice-btn" onclick="simulateVoice()">🎤 Voice Input</button>
+            <label class="voice-btn" style="cursor:pointer;">📷 Attach Photo <input type="file" accept="image/*" style="display:none;" onchange="attachFile(this)"/></label>
+            <span id="file-name" style="font-size:12px;color:var(--tx-3);"></span>
+          </div>
+        </div>
+        <div class="form-foot">
+          <span class="form-note">Anonymous complaints accepted</span>
+          <button class="btn btn-gold" onclick="submitGrievance(this)">Submit & Auto-Route →</button>
+        </div>
+      </div>
+
+      <!-- Ticket Result -->
+      <div class="result-box" id="griev-result">
+        <div style="font-size:11px;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:3px;">Complaint Registered</div>
+        <div class="result-ref" id="g-ticket">—</div>
+        <div class="result-sub">Save this ticket number to track your complaint (SMS: STATUS &lt;ticket&gt; to 56789)</div>
+        <div class="result-rows">
+          <div class="result-row"><span>Category</span><span id="r-cat">—</span></div>
+          <div class="result-row"><span>Routed To</span><span id="r-dept">—</span></div>
+          <div class="result-row"><span>Expected Resolution</span><span id="r-eta">—</span></div>
+          <div class="result-row"><span>Severity</span><span id="r-sev">—</span></div>
+          <div class="result-row"><span>Notification</span><span>✓ SMS & Email queued</span></div>
+        </div>
+      </div>
+
+      <!-- Complaints Table -->
+      <div style="margin-top:1.75rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:10px;">
+          <h3 style="font-size:18px;color:var(--navy);">Recent Complaints</h3>
+          <div class="live-dot">Live</div>
+        </div>
+        <div class="table-controls">
+          <input type="text" id="g-search" placeholder="Search by ticket, area or description…" oninput="filterGrievances()" />
+          <select id="g-status-filter" onchange="filterGrievances()" style="padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--r-sm);font-size:13px;background:var(--surface);outline:none;">
+            <option value="">All Statuses</option>
+            <option>Open</option>
+            <option>In Progress</option>
+            <option>Assigned</option>
+            <option>Under Review</option>
+            <option>Resolved</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Ticket</th>
+                <th>Complaint</th>
+                <th>Department</th>
+                <th>Severity</th>
+                <th>Status</th>
+                <th>ETA</th>
+                <th>Filed</th>
+              </tr>
+            </thead>
+            <tbody id="griev-tbody">
+              <tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--tx-3);">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div>
+      <div class="stat-card">
+        <div class="stat-card-head"><h3>📊 Routing Statistics</h3><p>Live · May 2025</p></div>
+        <div class="stat-card-body">
+          <div class="stat-row"><span>Total Complaints</span><span id="s-total">—</span></div>
+          <div class="stat-row"><span>Resolved This Month</span><span id="s-resolved" style="color:var(--teal);">—</span></div>
+          <div class="stat-row"><span>AI Routing Accuracy</span><span style="color:var(--teal);">96.4%</span></div>
+          <div class="stat-row"><span>Avg. Resolution</span><span>3.2 hours</span></div>
+          <div class="stat-row"><span>Open Tickets</span><span id="s-open" style="color:var(--amber);">—</span></div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-card-head"><h3>🗂️ Auto-Routed Departments</h3></div>
+        <div class="dept-list">
+          <div class="dept-tag" style="background:#EEF2FF;color:#312E81;">🛣️ GHMC Roads & Infrastructure</div>
+          <div class="dept-tag" style="background:var(--teal-pale);color:#065F52;">🗑️ GHMC Sanitation</div>
+          <div class="dept-tag" style="background:#EDE9FE;color:#4C1D95;">💡 TSSPDCL Electricity</div>
+          <div class="dept-tag" style="background:var(--amber-pale);color:#78350F;">🚰 HMWSSB Water Board</div>
+          <div class="dept-tag" style="background:var(--red-pale);color:#7F1D1D;">🏥 GHMC Health</div>
+          <div class="dept-tag" style="background:#ECFDF5;color:#064E3B;">🌳 GHMC Parks & Gardens</div>
+          <div class="dept-tag" style="background:#F5F3FF;color:#4C1D95;">🏗️ Town Planning Wing</div>
+          <div class="dept-tag" style="background:var(--gold-pale);color:#78350F;">💰 Revenue Wing</div>
+        </div>
+      </div>
+
+      <div class="info-box info-box-blue" style="margin-top:0;">
+        📱 <strong>SMS Tracking:</strong> Send <code>STATUS GRV-XXXXXX</code> to <strong>56789</strong>
+      </div>
+      <div class="info-box info-box-red" style="margin-top:.75rem;">
+        🚨 <strong>Emergency?</strong> Call <strong>040-2323-2323</strong> (24×7 helpline)
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="js/common.js"></script>
+<script>
+let currentSev = 'Medium';
+
+function setSev(s) {
+  currentSev = s;
+  ['Low','Medium','High','Emergency'].forEach(v => {
+    const btn = document.getElementById('sev-' + v.toLowerCase());
+    btn.className = 'sev-btn';
+    if (v === s) btn.className += ' active-' + v.toLowerCase();
+  });
+}
+
+function setLang(btn, lang) {
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const ph = { en:"e.g. Broken streetlight on MG Road near bus stop...", te:"ఉదా. MG రోడ్ దగ్గర వీధి లైట్ పాడైంది...", hi:"उदा. MG रोड के पास स्ट्रीट लाइट खराब है...", ur:"مثال: MG روڈ کے قریب اسٹریٹ لائٹ خراب ہے..." };
+  document.getElementById('g-text').placeholder = ph[lang] || ph.en;
+}
+
+function attachFile(input) {
+  if (input.files[0]) document.getElementById('file-name').textContent = '📎 ' + input.files[0].name;
+}
+
+let aiTimer;
+function onComplaintInput(el) {
+  const len = el.value.length;
+  document.getElementById('char-count').textContent = len;
+  clearTimeout(aiTimer);
+  if (len > 12) {
+    aiTimer = setTimeout(async () => {
+      try {
+        const res = await apiFetch('/ai/route', { method:'POST', body:{ text: el.value } });
+        if (res.department) {
+          document.getElementById('ai-hint-text').textContent = res.category + ' → ' + res.department;
+          document.getElementById('ai-hint').classList.add('show');
+        }
+      } catch(e) {}
+    }, 600);
+  } else {
+    document.getElementById('ai-hint').classList.remove('show');
+  }
+}
+
+const VOICES = [
+  "The road near my house has a big pothole that damaged my vehicle",
+  "Garbage has not been collected in our colony for 5 days now",
+  "There is a water pipeline leakage on the main road near the signal",
+  "The streetlight on our street has not worked for 2 weeks",
+  "Unauthorized construction is blocking our road access",
+];
+function simulateVoice() {
+  const t = VOICES[Math.floor(Math.random()*VOICES.length)];
+  const el = document.getElementById('g-text');
+  el.value = t;
+  onComplaintInput(el);
+  showToast('🎤 Voice recorded!', 'info');
+}
+
+async function submitGrievance(btn) {
+  const text = document.getElementById('g-text').value.trim();
+  const area = document.getElementById('g-area').value.trim();
+  if (!text || text.length < 10) { showToast('Please describe your complaint in more detail.', 'error'); return; }
+  if (!area) { showToast('Please enter your locality/area.', 'error'); return; }
+  setLoading(btn, true);
+  try {
+    const res = await apiFetch('/grievances', { method:'POST', body: {
+      name: document.getElementById('g-name').value,
+      phone: document.getElementById('g-phone').value,
+      area, description: text, severity: currentSev
+    }});
+    document.getElementById('g-ticket').textContent = res.ticket_no;
+    document.getElementById('r-cat').textContent = res.category;
+    document.getElementById('r-dept').textContent = res.department;
+    document.getElementById('r-eta').textContent = res.eta;
+    document.getElementById('r-sev').textContent = currentSev;
+    document.getElementById('griev-result').classList.add('show');
+    document.getElementById('griev-result').scrollIntoView({behavior:'smooth',block:'center'});
+    showToast('✓ Routed to ' + res.department);
+    document.getElementById('g-text').value = '';
+    document.getElementById('g-area').value = '';
+    document.getElementById('ai-hint').classList.remove('show');
+    loadGrievances();
+    loadStats();
+  } catch(e) { showToast(e.message,'error'); }
+  setLoading(btn, false);
+}
+
+async function loadGrievances() {
+  const search = document.getElementById('g-search').value;
+  const status = document.getElementById('g-status-filter').value;
+  try {
+    const params = new URLSearchParams();
+    if (search) params.set('search', search);
+    if (status) params.set('status', status);
+    const rows = await apiFetch('/grievances?' + params);
+    const tbody = document.getElementById('griev-tbody');
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--tx-3);">No complaints found.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map(r => `<tr>
+      <td><strong style="font-size:12px;">${r.ticket_no}</strong></td>
+      <td style="max-width:200px;"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;" title="${r.description}">${r.description}</div><div style="font-size:11px;color:var(--tx-3);">${r.area || ''}</div></td>
+      <td style="font-size:12px;">${r.department}</td>
+      <td>${priorityBadge(r.severity)}</td>
+      <td>${pill(r.status)}</td>
+      <td style="font-size:12px;color:var(--tx-3);">${r.eta || '—'}</td>
+      <td style="font-size:11px;color:var(--tx-3);">${timeAgo(r.created_at)}</td>
+    </tr>`).join('');
+  } catch(e) {
+    document.getElementById('griev-tbody').innerHTML = `<tr><td colspan="7" style="text-align:center;padding:1.5rem;color:var(--tx-3);">Backend offline — run python server/app.py</td></tr>`;
+  }
+}
+
+function filterGrievances() { loadGrievances(); }
+
+async function loadStats() {
+  try {
+    const d = await apiFetch('/dashboard');
+    document.getElementById('h-total').textContent = d.grievances_total;
+    document.getElementById('s-total').textContent = d.grievances_total;
+    document.getElementById('s-resolved').textContent = d.resolved || '—';
+    document.getElementById('s-open').textContent = d.open_grievances;
+  } catch(e) {}
+}
+
+loadGrievances();
+loadStats();
+</script>
+</body>
+</html>

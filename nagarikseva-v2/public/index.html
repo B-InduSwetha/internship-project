@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NagarikSeva — Smart Governance Portal</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .problem-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; margin-top: 2rem; }
+    .prob-card { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); border-radius: var(--r-lg); padding: 2rem; color: #fff; }
+    .prob-num { font-family: 'Playfair Display',serif; font-size: 42px; color: var(--gold-lt); opacity: .3; line-height: 1; margin-bottom: 6px; }
+    .prob-card h3 { font-size: 16px; margin-bottom: 8px; }
+    .prob-card p { font-size: 13px; color: rgba(255,255,255,.55); line-height: 1.6; }
+    .how-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 1.5rem; }
+    .how-item { text-align: center; }
+    .how-num { width: 44px; height: 44px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 16px; font-weight: 700; font-family: 'Playfair Display',serif; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; }
+    .how-item h4 { font-family: 'Inter',sans-serif; font-size: 14px; font-weight: 600; color: var(--navy); margin-bottom: 5px; }
+    .how-item p { font-size: 13px; color: var(--tx-3); }
+    .testimonials { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; }
+    .testi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 1.5rem; }
+    .testi-text { font-size: 14px; color: var(--tx-2); line-height: 1.7; font-style: italic; margin-bottom: 1.25rem; }
+    .testi-author { display: flex; align-items: center; gap: 10px; }
+    .testi-av { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #fff; flex-shrink: 0; }
+    .testi-name { font-size: 13px; font-weight: 600; color: var(--navy); }
+    .testi-loc { font-size: 11px; color: var(--tx-3); }
+    .cta-section { background: linear-gradient(135deg, var(--teal), var(--teal-lt)); padding: 5rem 2rem; text-align: center; color: #fff; }
+    .cta-section h2 { font-size: clamp(24px,3vw,38px); margin-bottom: 10px; }
+    .cta-section p { font-size: 16px; color: rgba(255,255,255,.75); margin-bottom: 2rem; }
+    .cta-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn-white { background: #fff; color: var(--teal); }
+    .btn-white:hover { background: var(--teal-pale); }
+    .btn-outline-white { background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,.4); }
+    .btn-outline-white:hover { border-color: #fff; background: rgba(255,255,255,.08); }
+  </style>
+</head>
+<body>
+<script src="js/nav.js"></script>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-body">
+    <div>
+      <div class="hero-eyebrow">🏛 Domain 15 · Smart Governance</div>
+      <h1>Government Services <em>At Your Fingertips</em></h1>
+      <p class="hero-desc">Apply for permits, pay taxes, file complaints, and access government records — all from one secure, AI-powered platform.</p>
+      <div class="hero-actions">
+        <a href="services.html" class="btn btn-gold btn-lg">Access Services →</a>
+        <a href="grievance.html" class="btn btn-ghost btn-lg" style="color:#fff;border-color:rgba(255,255,255,.25);">File a Complaint</a>
+      </div>
+      <div class="hero-stats">
+        <div><div class="hs-num" id="hs-apps">—</div><div class="hs-lbl">Applications</div></div>
+        <div><div class="hs-num" id="hs-grv">—</div><div class="hs-lbl">Grievances Handled</div></div>
+        <div><div class="hs-num" id="hs-ds">47</div><div class="hs-lbl">Open Datasets</div></div>
+        <div><div class="hs-num">98%</div><div class="hs-lbl">Uptime SLA</div></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hv-card">
+        <div class="hvc-top">
+          <div class="hvc-icon" style="background:rgba(200,137,42,.2);">📋</div>
+          <div><div class="hvc-title">Building Permit Approved</div><div class="hvc-sub">Ref #BP-2025-04812 · Jubilee Hills</div></div>
+        </div>
+        <span class="hvc-tag" style="background:rgba(14,123,108,.25);color:#5DCAA5;">✓ Processed in 2 days</span>
+      </div>
+      <div class="hv-card">
+        <div class="hvc-top">
+          <div class="hvc-icon" style="background:rgba(30,74,154,.3);">🤖</div>
+          <div><div class="hvc-title">AI Complaint Routed</div><div class="hvc-sub">Streetlight issue → TSSPDCL</div></div>
+        </div>
+        <span class="hvc-tag" style="background:rgba(200,137,42,.2);color:var(--gold-lt);">⚡ Auto-categorized</span>
+      </div>
+      <div class="hv-card">
+        <div class="hvc-top">
+          <div class="hvc-icon" style="background:rgba(14,123,108,.2);">📊</div>
+          <div><div class="hvc-title">Open Data Released</div><div class="hvc-sub">Road Quality Index — 12,400 rows</div></div>
+        </div>
+        <span class="hvc-tag" style="background:rgba(255,255,255,.1);color:rgba(255,255,255,.6);">47 datasets public</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STAT STRIP -->
+<div class="stat-strip">
+  <div class="stat-strip-cell"><div class="ssc-num">18</div><div class="ssc-lbl">Departments Connected</div></div>
+  <div class="stat-strip-cell"><div class="ssc-num">94%</div><div class="ssc-lbl">Citizen Satisfaction</div></div>
+  <div class="stat-strip-cell"><div class="ssc-num">₹12 Cr</div><div class="ssc-lbl">Revenue Collected Online</div></div>
+  <div class="stat-strip-cell"><div class="ssc-num">4 min</div><div class="ssc-lbl">Average Application Time</div></div>
+</div>
+
+<!-- SERVICES -->
+<section style="padding: 4rem 2rem; background: var(--bg);">
+  <div style="max-width:1200px;margin:0 auto;">
+    <div class="section-head" style="text-align:center;">
+      <div class="eyebrow eyebrow-navy">🏛 Problem Statement 1</div>
+      <h2 class="section-title">Citizen Services Portal</h2>
+      <p class="section-desc" style="margin:0 auto;">One secure portal for permits, taxes, records, and 30+ government services.</p>
+    </div>
+    <div class="svc-grid">
+      <a href="services.html" class="svc-card">
+        <div class="svc-card-icon" style="background:#EEF2FF;">🏗️</div>
+        <h3>Permits & Licenses</h3>
+        <p>Building, trade, event and signage permits with real-time tracking.</p>
+        <div class="svc-card-link">Apply now →</div>
+      </a>
+      <a href="services.html" class="svc-card">
+        <div class="svc-card-icon" style="background:var(--teal-pale);">🧾</div>
+        <h3>Tax Payments</h3>
+        <p>Pay property tax, water bills, and municipal dues securely online.</p>
+        <div class="svc-card-link">Pay now →</div>
+      </a>
+      <a href="services.html" class="svc-card">
+        <div class="svc-card-icon" style="background:var(--gold-pale);">📜</div>
+        <h3>Certificates & Records</h3>
+        <p>Birth, death, domicile, income certificates delivered digitally.</p>
+        <div class="svc-card-link">Request →</div>
+      </a>
+      <a href="grievance.html" class="svc-card">
+        <div class="svc-card-icon" style="background:#FEF2F2;">🤖</div>
+        <h3>AI Grievances</h3>
+        <p>AI-powered complaint routing to the right department instantly.</p>
+        <div class="svc-card-link">File complaint →</div>
+      </a>
+      <a href="opendata.html" class="svc-card">
+        <div class="svc-card-icon" style="background:#EDE9FE;">📊</div>
+        <h3>Open Data Portal</h3>
+        <p>47 government datasets — free to download, analyze, and build on.</p>
+        <div class="svc-card-link">Explore data →</div>
+      </a>
+      <a href="services.html" class="svc-card">
+        <div class="svc-card-icon" style="background:#ECFDF5;">🔐</div>
+        <h3>Secure Login</h3>
+        <p>Aadhaar-linked portal. Your identity, verified once, trusted everywhere.</p>
+        <div class="svc-card-link">Sign in →</div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM STATEMENTS -->
+<section style="background: var(--navy); padding: 4rem 2rem;">
+  <div style="max-width:1200px;margin:0 auto;">
+    <div style="text-align:center;margin-bottom:.5rem;">
+      <div class="hero-eyebrow" style="margin:0 auto 1rem;display:inline-flex;">📌 Addressing Domain 15</div>
+      <h2 style="color:#fff;font-size:clamp(24px,3vw,36px);">Three Problems. One Platform.</h2>
+      <p style="color:rgba(255,255,255,.5);font-size:15px;margin-top:.5rem;">Built for the Smart Governance internship project.</p>
+    </div>
+    <div class="problem-grid">
+      <div class="prob-card"><div class="prob-num">01</div><h3>Digital Service Delivery</h3><p>Citizens apply for permits, pay taxes, and access records through a single secure portal — no office visits needed.</p></div>
+      <div class="prob-card"><div class="prob-num">02</div><h3>AI Grievance Redressal</h3><p>Complaints are automatically categorized and routed to the correct government department with ETA tracking.</p></div>
+      <div class="prob-card"><div class="prob-num">03</div><h3>Data-Driven Transparency</h3><p>47 government datasets are publicly available with API access, enabling oversight, journalism, and research.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section style="padding: 4rem 2rem; background: var(--surface);">
+  <div style="max-width:1200px;margin:0 auto;">
+    <div class="section-head" style="text-align:center;">
+      <div class="eyebrow eyebrow-teal">⚙️ Process</div>
+      <h2 class="section-title">How It Works</h2>
+    </div>
+    <div class="how-grid">
+      <div class="how-item"><div class="how-num">1</div><h4>Register / Login</h4><p>Verify identity via Aadhaar or mobile OTP</p></div>
+      <div class="how-item"><div class="how-num">2</div><h4>Choose a Service</h4><p>Browse 30+ government services</p></div>
+      <div class="how-item"><div class="how-num">3</div><h4>Submit & Pay</h4><p>Fill forms, upload docs, pay fees online</p></div>
+      <div class="how-item"><div class="how-num">4</div><h4>Track & Receive</h4><p>Real-time status via SMS, email & portal</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section style="padding: 4rem 2rem; background: var(--bg);">
+  <div style="max-width:1200px;margin:0 auto;">
+    <div class="section-head" style="text-align:center;">
+      <div class="eyebrow eyebrow-gold">⭐ Citizen Voices</div>
+      <h2 class="section-title">What Citizens Say</h2>
+    </div>
+    <div class="testimonials">
+      <div class="testi"><p class="testi-text">"Got my trade license in 2 days! Used to wait 3 weeks and deal with middlemen. This portal is a game changer."</p><div class="testi-author"><div class="testi-av" style="background:var(--navy);">RK</div><div><div class="testi-name">Ravi Kumar</div><div class="testi-loc">Shop owner, Secunderabad</div></div></div></div>
+      <div class="testi"><p class="testi-text">"Filed a garbage complaint at 8 PM. By next morning the truck came. The AI routing genuinely works."</p><div class="testi-author"><div class="testi-av" style="background:var(--teal);">PS</div><div><div class="testi-name">Priya Sharma</div><div class="testi-loc">Resident, Kondapur</div></div></div></div>
+      <div class="testi"><p class="testi-text">"The Open Data portal gave me ward-level budget data I'd been requesting via RTI for months."</p><div class="testi-author"><div class="testi-av" style="background:var(--gold);">AM</div><div><div class="testi-name">Arun Mehta</div><div class="testi-loc">Reporter, Telangana Today</div></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-section">
+  <h2>Ready to Experience Smart Governance?</h2>
+  <p>Join thousands of citizens already using NagarikSeva</p>
+  <div class="cta-actions">
+    <a href="services.html" class="btn btn-white btn-lg">Access Citizen Services</a>
+    <a href="grievance.html" class="btn btn-outline-white btn-lg">File a Complaint</a>
+  </div>
+</div>
+
+<script src="js/common.js"></script>
+<script>
+// Load live stats from backend
+async function loadStats() {
+  try {
+    const d = await apiFetch('/dashboard');
+    document.getElementById('hs-apps').textContent = d.apps_total.toLocaleString('en-IN');
+    document.getElementById('hs-grv').textContent = d.grievances_total.toLocaleString('en-IN');
+  } catch(e) {
+    document.getElementById('hs-apps').textContent = '2,400+';
+    document.getElementById('hs-grv').textContent = '9,200+';
+  }
+}
+loadStats();
+</script>
+</body>
+</html>

@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Citizen Services — NagarikSeva</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .pane { display: none; }
+    .pane.active { display: block; }
+    .fee-box { background: var(--gold-pale); border: 1px solid #FDE68A; border-radius: var(--r-md); padding: 1rem 1.25rem; display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; display: none; }
+    .fee-box.show { display: flex; }
+    .fee-amt { font-family: 'Playfair Display',serif; font-size: 26px; color: var(--gold); font-weight: 700; }
+    .fee-lbl { font-size: 13px; color: #7A4F0D; font-weight: 500; }
+    .pay-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 1rem; }
+    .pay-opt { border: 1.5px solid var(--border); border-radius: var(--r-sm); padding: 10px; text-align: center; cursor: pointer; transition: all .15s; }
+    .pay-opt:hover, .pay-opt.active { border-color: var(--navy); background: rgba(13,33,70,.04); }
+    .pay-opt .pi { font-size: 20px; margin-bottom: 3px; }
+    .pay-opt span { font-size: 11px; font-weight: 600; color: var(--tx-2); display: block; }
+    .doc-check { background: var(--surface2); border-radius: var(--r-md); padding: 1rem; margin-top: 1.5rem; }
+    .doc-check h4 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--tx-2); margin-bottom: 10px; }
+    .doc-item { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; font-size: 13px; color: var(--tx-2); }
+    .doc-item input { accent-color: var(--navy); width: 14px; height: 14px; }
+  </style>
+</head>
+<body>
+<script src="js/nav.js"></script>
+
+<div class="page-header">
+  <div class="page-header-inner">
+    <div class="breadcrumb"><a href="index.html">Home</a><span class="sep">›</span><span>Citizen Services</span></div>
+    <h1>Citizen Services Portal</h1>
+    <p>Apply for 30+ government services online. No queues. No middlemen.</p>
+    <div class="page-header-meta">
+      <div class="phm-item"><div class="phm-num">30+</div><div class="phm-label">Services</div></div>
+      <div class="phm-item"><div class="phm-num">4 min</div><div class="phm-label">Avg. Submit Time</div></div>
+      <div class="phm-item"><div class="phm-num">48h</div><div class="phm-label">Avg. Processing</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="info-box info-box-teal" style="margin-bottom:1.5rem;">
+    🔐 <strong>Secure Portal:</strong> All data is encrypted. Aadhaar info is processed via DigiLocker and never stored.
+  </div>
+
+  <div class="sidebar-layout">
+    <!-- SIDEBAR -->
+    <div>
+      <div class="side-nav">
+        <div class="side-nav-head">📂 Service Categories</div>
+        <div class="side-link active" onclick="showPane('permit',this)"><span class="side-link-icon">🏗️</span>Permits & Licenses</div>
+        <div class="side-link" onclick="showPane('tax',this)"><span class="side-link-icon">🧾</span>Tax Payments</div>
+        <div class="side-link" onclick="showPane('records',this)"><span class="side-link-icon">📜</span>Certificates & Records</div>
+        <div class="side-link" onclick="showPane('utility',this)"><span class="side-link-icon">🚰</span>Utility Connections</div>
+        <div class="side-link" onclick="showPane('property',this)"><span class="side-link-icon">🏠</span>Property Registration</div>
+        <div class="side-link" onclick="showPane('track',this)"><span class="side-link-icon">🔍</span>Track Application</div>
+      </div>
+      <div class="doc-check">
+        <h4>📋 Docs Usually Needed</h4>
+        <div class="doc-item"><input type="checkbox" checked />Aadhaar (DigiLocker)</div>
+        <div class="doc-item"><input type="checkbox" checked />Passport-size photo</div>
+        <div class="doc-item"><input type="checkbox" />Site plan / sketch</div>
+        <div class="doc-item"><input type="checkbox" />Property tax receipt</div>
+        <div class="doc-item"><input type="checkbox" />NOC from authority</div>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div>
+
+      <!-- PERMIT -->
+      <div class="pane active" id="pane-permit">
+        <div class="form-card">
+          <div class="form-head"><h2>🏗️ Permit Application</h2><p>Building, trade, event & signage permits</p></div>
+          <div class="form-body">
+            <div class="steps">
+              <div class="step-item"><div class="step-bubble done">✓</div><div class="step-label">Login</div></div>
+              <div class="step-item active"><div class="step-bubble active">2</div><div class="step-label">Fill Form</div></div>
+              <div class="step-item"><div class="step-bubble todo">3</div><div class="step-label">Upload Docs</div></div>
+              <div class="step-item"><div class="step-bubble todo">4</div><div class="step-label">Pay & Submit</div></div>
+            </div>
+            <div class="form-grid cols-2">
+              <div class="form-group"><label class="form-label">Applicant Name *</label><input class="form-input" id="p-name" placeholder="Full name as per Aadhaar" /></div>
+              <div class="form-group"><label class="form-label">Aadhaar Number</label><input class="form-input" id="p-aadhaar" placeholder="XXXX-XXXX-XXXX" /></div>
+            </div>
+            <div class="form-grid cols-2">
+              <div class="form-group">
+                <label class="form-label">Permit Type *</label>
+                <select class="form-select" id="p-type" onchange="calcFee()">
+                  <option value="">— Select permit —</option>
+                  <option value="Building Construction Permit">Building Construction Permit</option>
+                  <option value="Trade / Shop License">Trade / Shop License</option>
+                  <option value="Event Permit">Event Permit</option>
+                  <option value="Hoarding / Signage License">Hoarding / Signage License</option>
+                  <option value="Factory / Industrial License">Factory / Industrial License</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Ward / Zone</label>
+                <select class="form-select" id="p-ward">
+                  <option>— Select Ward —</option>
+                  <option>Ward 1 – Secunderabad</option>
+                  <option>Ward 2 – Banjara Hills</option>
+                  <option>Ward 3 – Jubilee Hills</option>
+                  <option>Ward 4 – Kondapur</option>
+                  <option>Ward 5 – Gachibowli</option>
+                  <option>Ward 6 – Begumpet</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group"><label class="form-label">Site Address</label><input class="form-input" id="p-addr" placeholder="Door no., Street, Locality, City — 500001" /></div>
+            </div>
+            <div class="form-grid cols-2">
+              <div class="form-group"><label class="form-label">Mobile Number</label><input class="form-input" id="p-phone" placeholder="+91 XXXXX XXXXX" /></div>
+              <div class="form-group">
+                <label class="form-label">Priority</label>
+                <select class="form-select" id="p-priority" onchange="calcFee()">
+                  <option value="Normal">Normal — 7 working days</option>
+                  <option value="Urgent">Urgent — 3 working days (+50%)</option>
+                  <option value="Tatkal">Tatkal — Same day (+100%)</option>
+                </select>
+              </div>
+            </div>
+            <div class="fee-box" id="fee-box">
+              <div><div class="fee-lbl">Application Fee</div><div style="font-size:11px;color:#9CA3AF;margin-top:2px;">Incl. processing charges</div></div>
+              <div class="fee-amt" id="fee-amt">₹0</div>
+            </div>
+          </div>
+          <div class="form-foot">
+            <span class="form-note">🔒 Encrypted & DigiLocker-verified</span>
+            <button class="btn btn-gold" onclick="submitPermit(this)">Submit Application →</button>
+          </div>
+        </div>
+        <div class="result-box" id="permit-result">
+          <div style="font-size:11px;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:3px;">Application Submitted</div>
+          <div class="result-ref" id="permit-ref">—</div>
+          <div class="result-sub">Screenshot this reference number to track your application</div>
+          <div class="result-rows">
+            <div class="result-row"><span>Service</span><span id="r-svc">—</span></div>
+            <div class="result-row"><span>Fee</span><span id="r-fee">—</span></div>
+            <div class="result-row"><span>Status</span><span>⏳ Pending</span></div>
+            <div class="result-row"><span>Next Step</span><span>You'll receive an SMS within 2 hours</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAX -->
+      <div class="pane" id="pane-tax">
+        <div class="form-card">
+          <div class="form-head" style="background:var(--teal);"><h2>🧾 Tax Payment</h2><p>Property tax, water bills & municipal levies</p></div>
+          <div class="form-body">
+            <div class="form-grid cols-2">
+              <div class="form-group"><label class="form-label">PTI Number *</label><input class="form-input" id="t-pti" placeholder="PTI-XXXX-XXXX" /></div>
+              <div class="form-group"><label class="form-label">Tax Type</label><select class="form-select" id="t-type"><option>Property Tax</option><option>Water & Drainage</option><option>Advertisement Tax</option><option>Professional Tax</option></select></div>
+            </div>
+            <div class="form-grid cols-2">
+              <div class="form-group"><label class="form-label">Financial Year</label><select class="form-select" id="t-year"><option>2025–26</option><option>2024–25 (Arrears)</option><option>2023–24 (Arrears)</option></select></div>
+              <div class="form-group"><label class="form-label">Mobile Number</label><input class="form-input" id="t-phone" placeholder="+91 XXXXX XXXXX" /></div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group"><label class="form-label">Amount (₹)</label><input class="form-input" id="t-amount" type="number" placeholder="Enter outstanding amount" /></div>
+            </div>
+            <div class="info-box info-box-gold">💡 2% early-payment rebate applies before 30 June 2025.</div>
+            <div>
+              <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--tx-3);margin-bottom:10px;">Pay Via</div>
+              <div class="pay-grid">
+                <div class="pay-opt active" onclick="selPay(this)"><div class="pi">📱</div><span>UPI</span></div>
+                <div class="pay-opt" onclick="selPay(this)"><div class="pi">💳</div><span>Net Banking</span></div>
+                <div class="pay-opt" onclick="selPay(this)"><div class="pi">🏦</div><span>Debit Card</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="form-foot">
+            <span class="form-note">Receipt sent via SMS & email</span>
+            <button class="btn btn-teal" onclick="submitTax(this)">Pay Now →</button>
+          </div>
+        </div>
+        <div class="result-box" id="tax-result">
+          <div style="font-size:11px;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:3px;">Payment Successful</div>
+          <div class="result-ref" id="tax-txn">—</div>
+          <div class="result-sub">Transaction ID — keep this for your records</div>
+          <div class="result-rows">
+            <div class="result-row"><span>Amount Paid</span><span id="r-tax-amt">—</span></div>
+            <div class="result-row"><span>Status</span><span>✓ Paid</span></div>
+            <div class="result-row"><span>Receipt</span><span>Sent via SMS</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RECORDS -->
+      <div class="pane" id="pane-records">
+        <div class="form-card">
+          <div class="form-head" style="background:#4C3B9E;"><h2>📜 Certificates & Records</h2><p>Official documents delivered digitally within 3–5 days</p></div>
+          <div class="form-body">
+            <div class="form-grid cols-2">
+              <div class="form-group"><label class="form-label">Certificate Type *</label><select class="form-select" id="c-type"><option value="Birth Certificate">Birth Certificate</option><option value="Death Certificate">Death Certificate</option><option value="Domicile Certificate">Domicile Certificate</option><option value="Income Certificate">Income Certificate</option><option value="Caste Certificate">Caste Certificate</option></select></div>
+              <div class="form-group"><label class="form-label">Purpose</label><select class="form-select"><option>School / College Admission</option><option>Passport Application</option><option>Government Job</option><option>Bank / Financial</option><option>Legal / Court</option></select></div>
+            </div>
+            <div class="form-grid cols-2">
+              <div class="form-group"><label class="form-label">Applicant Name *</label><input class="form-input" id="c-name" placeholder="Full name" /></div>
+              <div class="form-group"><label class="form-label">Date of Birth</label><input class="form-input" id="c-dob" type="date" /></div>
+            </div>
+            <div class="form-grid cols-2">
+              <div class="form-group"><label class="form-label">Father's / Spouse's Name</label><input class="form-input" id="c-father" placeholder="Full name" /></div>
+              <div class="form-group"><label class="form-label">Phone</label><input class="form-input" id="c-phone" placeholder="+91 XXXXX XXXXX" /></div>
+            </div>
+            <div class="form-grid cols-2">
+              <div class="form-group"><label class="form-label">Ward</label><select class="form-select" id="c-ward"><option>— Select Ward —</option><option>Ward 1 – Secunderabad</option><option>Ward 2 – Banjara Hills</option><option>Ward 3 – Jubilee Hills</option><option>Ward 4 – Kondapur</option></select></div>
+              <div class="form-group"><label class="form-label">Delivery Method</label><select class="form-select"><option>DigiLocker (Free)</option><option>Email PDF (₹20)</option><option>Speed Post (₹80)</option></select></div>
+            </div>
+            <div class="info-box info-box-teal">✅ DigiLocker-issued certificates are legally valid and Aadhaar-linked.</div>
+          </div>
+          <div class="form-foot">
+            <span class="form-note">Expected: 3–5 working days</span>
+            <button class="btn btn-primary" onclick="submitCertificate(this)">Request Certificate →</button>
+          </div>
+        </div>
+        <div class="result-box" id="cert-result">
+          <div style="font-size:11px;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:3px;">Request Submitted</div>
+          <div class="result-ref" id="cert-ref">—</div>
+          <div class="result-sub">Track your certificate with this reference</div>
+          <div class="result-rows">
+            <div class="result-row"><span>Certificate</span><span id="r-cert-type">—</span></div>
+            <div class="result-row"><span>Status</span><span>⏳ Pending</span></div>
+            <div class="result-row"><span>Delivery</span><span>3–5 working days</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- UTILITY -->
+      <div class="pane" id="pane-utility">
+        <div class="form-card">
+          <div class="form-head" style="background:var(--teal);"><h2>🚰 Utility Connection</h2><p>New water, electricity & gas connections</p></div>
+          <div class="form-body">
+            <div class="form-grid cols-2">
+              <div class="form-group"><label class="form-label">Utility Type *</label><select class="form-select" id="u-type"><option value="Water Connection">Drinking Water Connection</option><option value="Electricity Connection">Electricity (Domestic)</option><option value="Electricity Connection">Electricity (Commercial)</option></select></div>
+              <div class="form-group"><label class="form-label">Connection Type</label><select class="form-select"><option>New Connection</option><option>Transfer</option><option>Capacity Upgrade</option></select></div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group"><label class="form-label">Property Address *</label><input class="form-input" id="u-addr" placeholder="Full address with pincode" /></div>
+            </div>
+            <div class="form-grid cols-2">
+              <div class="form-group"><label class="form-label">Applicant Name *</label><input class="form-input" id="u-name" placeholder="As per ownership docs" /></div>
+              <div class="form-group"><label class="form-label">Mobile *</label><input class="form-input" id="u-phone" placeholder="+91 XXXXX XXXXX" /></div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group"><label class="form-label">Upload Ownership Proof</label><input class="form-input" type="file" accept=".pdf,.jpg,.png" /></div>
+            </div>
+          </div>
+          <div class="form-foot">
+            <span class="form-note">Site inspection within 5 working days</span>
+            <button class="btn btn-teal" onclick="submitUtility(this)">Submit Request →</button>
+          </div>
+        </div>
+        <div class="result-box" id="util-result">
+          <div class="result-ref" id="util-ref">—</div>
+          <div class="result-rows">
+            <div class="result-row"><span>Type</span><span id="r-util-type">—</span></div>
+            <div class="result-row"><span>Status</span><span>⏳ Pending</span></div>
+            <div class="result-row"><span>Next Step</span><span>Site inspection scheduled within 5 days</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROPERTY -->
+      <div class="pane" id="pane-property">
+        <div class="form-card">
+          <div class="form-head" style="background:#3D2B6E;"><h2>🏠 Property Registration</h2><p>Book a slot with the sub-registrar's office</p></div>
+          <div class="form-body">
+            <div class="form-grid cols-2">
+              <div class="form-group"><label class="form-label">Seller Name *</label><input class="form-input" id="pr-seller" placeholder="Full name" /></div>
+              <div class="form-group"><label class="form-label">Buyer Name *</label><input class="form-input" id="pr-buyer" placeholder="Full name" /></div>
+            </div>
+            <div class="form-grid cols-2">
+              <div class="form-group"><label class="form-label">Property Type</label><select class="form-select"><option>Residential Flat</option><option>Residential Plot</option><option>Commercial</option><option>Agricultural</option></select></div>
+              <div class="form-group"><label class="form-label">Market Value (₹)</label><input class="form-input" id="pr-value" type="number" placeholder="0" /></div>
+            </div>
+            <div class="form-grid cols-2">
+              <div class="form-group"><label class="form-label">Sub-Registrar Office</label><select class="form-select"><option>Secunderabad SR</option><option>Banjara Hills SR</option><option>Kukatpally SR</option><option>LB Nagar SR</option></select></div>
+              <div class="form-group"><label class="form-label">Preferred Slot Date</label><input class="form-input" id="pr-date" type="date" /></div>
+            </div>
+            <div class="info-box info-box-gold">💰 Stamp duty: 4% of property value. Registration: 0.5% (max ₹20,000).</div>
+          </div>
+          <div class="form-foot">
+            <span class="form-note">Slot confirmation via SMS within 2 hours</span>
+            <button class="btn btn-primary" onclick="submitProperty(this)">Book Slot →</button>
+          </div>
+        </div>
+        <div class="result-box" id="prop-result">
+          <div class="result-ref" id="prop-ref">—</div>
+          <div class="result-rows">
+            <div class="result-row"><span>Status</span><span>Slot Requested</span></div>
+            <div class="result-row"><span>Confirmation</span><span>SMS within 2 hours</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TRACK -->
+      <div class="pane" id="pane-track">
+        <div class="form-card">
+          <div class="form-head"><h2>🔍 Track Application</h2><p>Enter your reference number to check live status</p></div>
+          <div class="form-body">
+            <div class="form-grid cols-2">
+              <div class="form-group"><label class="form-label">Reference Number</label><input class="form-input" id="tr-ref" placeholder="e.g. BP-2025-04812" /></div>
+              <div class="form-group"><label class="form-label">Mobile Number</label><input class="form-input" id="tr-phone" placeholder="+91 XXXXX XXXXX" /></div>
+            </div>
+            <button class="btn btn-primary" onclick="trackApp()" style="margin-bottom:1.5rem;">Search →</button>
+
+            <div id="track-result" style="display:none;"></div>
+
+            <div style="margin-top:1rem;">
+              <div class="card-title" style="margin-bottom:.75rem;">Recent Applications</div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead><tr><th>Reference</th><th>Service</th><th>Status</th><th>Applied</th></tr></thead>
+                  <tbody id="apps-tbody"><tr><td colspan="4" style="text-align:center;padding:2rem;color:var(--tx-3);">Loading...</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /main -->
+  </div><!-- /sidebar-layout -->
+</div><!-- /container -->
+
+<script src="js/common.js"></script>
+<script>
+const FEES = { "Building Construction Permit":1500,"Trade / Shop License":800,"Event Permit":500,"Hoarding / Signage License":300,"Factory / Industrial License":1200,"Water Connection":500,"Electricity Connection":600,"Birth Certificate":50,"Death Certificate":50,"Domicile Certificate":100,"Income Certificate":100,"Caste Certificate":100 };
+
+function showPane(id, el) {
+  document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.side-link').forEach(l => l.classList.remove('active'));
+  document.getElementById('pane-' + id).classList.add('active');
+  if (el) el.classList.add('active');
+}
+
+function calcFee() {
+  const type = document.getElementById('p-type').value;
+  const pri = document.getElementById('p-priority').value;
+  const box = document.getElementById('fee-box');
+  if (!type) { box.classList.remove('show'); return; }
+  let fee = FEES[type] || 0;
+  if (pri === 'Urgent') fee = Math.round(fee * 1.5);
+  if (pri === 'Tatkal') fee = Math.round(fee * 2);
+  document.getElementById('fee-amt').textContent = '₹' + fee.toLocaleString('en-IN');
+  box.classList.add('show');
+}
+
+function selPay(el) { document.querySelectorAll('.pay-opt').forEach(o => o.classList.remove('active')); el.classList.add('active'); }
+
+async function submitPermit(btn) {
+  const name = document.getElementById('p-name').value.trim();
+  const type = document.getElementById('p-type').value;
+  if (!name || !type) { showToast('Please fill applicant name and permit type.', 'error'); return; }
+  setLoading(btn, true);
+  try {
+    const res = await apiFetch('/applications', { method:'POST', body: {
+      name, aadhaar: document.getElementById('p-aadhaar').value,
+      service_type: type, ward: document.getElementById('p-ward').value,
+      address: document.getElementById('p-addr').value,
+      phone: document.getElementById('p-phone').value,
+      priority: document.getElementById('p-priority').value, category: 'Permits'
+    }});
+    document.getElementById('permit-ref').textContent = res.ref_number;
+    document.getElementById('r-svc').textContent = type;
+    document.getElementById('r-fee').textContent = '₹' + res.fee.toLocaleString('en-IN');
+    document.getElementById('permit-result').classList.add('show');
+    document.getElementById('permit-result').scrollIntoView({behavior:'smooth',block:'center'});
+    showToast('Application submitted! Ref: ' + res.ref_number);
+    loadRecentApps();
+  } catch(e) { showToast(e.message, 'error'); }
+  setLoading(btn, false);
+}
+
+async function submitTax(btn) {
+  const pti = document.getElementById('t-pti').value.trim();
+  const amt = document.getElementById('t-amount').value;
+  if (!pti || !amt) { showToast('Please enter PTI number and amount.', 'error'); return; }
+  setLoading(btn, true);
+  try {
+    const res = await apiFetch('/tax', { method:'POST', body: {
+      pti_number: pti, tax_type: document.getElementById('t-type').value,
+      phone: document.getElementById('t-phone').value,
+      amount: parseInt(amt), year: document.getElementById('t-year').value
+    }});
+    document.getElementById('tax-txn').textContent = res.txn_id;
+    document.getElementById('r-tax-amt').textContent = '₹' + parseInt(amt).toLocaleString('en-IN');
+    document.getElementById('tax-result').classList.add('show');
+    showToast('✓ Payment successful! TXN: ' + res.txn_id);
+  } catch(e) { showToast(e.message, 'error'); }
+  setLoading(btn, false);
+}
+
+async function submitCertificate(btn) {
+  const name = document.getElementById('c-name').value.trim();
+  const type = document.getElementById('c-type').value;
+  if (!name) { showToast('Please fill applicant name.', 'error'); return; }
+  setLoading(btn, true);
+  try {
+    const res = await apiFetch('/applications', { method:'POST', body: {
+      name, service_type: type, phone: document.getElementById('c-phone').value,
+      ward: document.getElementById('c-ward').value, category: 'Certificates'
+    }});
+    document.getElementById('cert-ref').textContent = res.ref_number;
+    document.getElementById('r-cert-type').textContent = type;
+    document.getElementById('cert-result').classList.add('show');
+    showToast('Certificate requested! Ref: ' + res.ref_number);
+  } catch(e) { showToast(e.message, 'error'); }
+  setLoading(btn, false);
+}
+
+async function submitUtility(btn) {
+  const name = document.getElementById('u-name').value.trim();
+  if (!name) { showToast('Please fill applicant name.', 'error'); return; }
+  setLoading(btn, true);
+  try {
+    const type = document.getElementById('u-type').value;
+    const res = await apiFetch('/applications', { method:'POST', body: {
+      name, service_type: type, address: document.getElementById('u-addr').value,
+      phone: document.getElementById('u-phone').value, category: 'Utilities'
+    }});
+    document.getElementById('util-ref').textContent = res.ref_number;
+    document.getElementById('r-util-type').textContent = type;
+    document.getElementById('util-result').classList.add('show');
+    showToast('Request submitted! Ref: ' + res.ref_number);
+  } catch(e) { showToast(e.message, 'error'); }
+  setLoading(btn, false);
+}
+
+async function submitProperty(btn) {
+  const seller = document.getElementById('pr-seller').value.trim();
+  const buyer = document.getElementById('pr-buyer').value.trim();
+  if (!seller || !buyer) { showToast('Please fill both seller and buyer names.', 'error'); return; }
+  setLoading(btn, true);
+  try {
+    const res = await apiFetch('/applications', { method:'POST', body: {
+      name: `${seller} → ${buyer}`, service_type: 'Property Registration', category: 'Property'
+    }});
+    document.getElementById('prop-ref').textContent = res.ref_number;
+    document.getElementById('prop-result').classList.add('show');
+    showToast('Slot booking submitted! Ref: ' + res.ref_number);
+  } catch(e) { showToast(e.message, 'error'); }
+  setLoading(btn, false);
+}
+
+async function trackApp() {
+  const ref = document.getElementById('tr-ref').value.trim();
+  if (!ref) { showToast('Please enter a reference number.', 'error'); return; }
+  const box = document.getElementById('track-result');
+  box.innerHTML = '<div style="color:var(--tx-3);font-size:13px;">Searching...</div>';
+  box.style.display = 'block';
+  try {
+    const r = await apiFetch('/applications/' + ref);
+    box.innerHTML = `<div class="card card-sm" style="border:1px solid var(--border);margin-bottom:1rem;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;">
+        <div>
+          <div style="font-size:14px;font-weight:600;color:var(--navy);">${r.service_type}</div>
+          <div style="font-size:12px;color:var(--tx-3);margin-top:3px;">${r.ref_number} · ${r.name}</div>
+          <div style="font-size:12px;color:var(--tx-3);">${r.ward || ''} · Applied ${fmtDate(r.created_at)}</div>
+        </div>
+        ${pill(r.status)}
+      </div>
+    </div>`;
+  } catch(e) {
+    box.innerHTML = `<div class="info-box info-box-red">No application found with reference <strong>${ref}</strong>. Please check and try again.</div>`;
+  }
+}
+
+async function loadRecentApps() {
+  try {
+    const apps = await apiFetch('/applications?limit=5');
+    const tbody = document.getElementById('apps-tbody');
+    if (!apps.length) { tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:2rem;color:var(--tx-3);">No applications yet.</td></tr>'; return; }
+    tbody.innerHTML = apps.map(a => `<tr>
+      <td><strong>${a.ref_number}</strong></td>
+      <td>${a.service_type}</td>
+      <td>${pill(a.status)}</td>
+      <td style="color:var(--tx-3);font-size:12px;">${fmtDate(a.created_at)}</td>
+    </tr>`).join('');
+  } catch(e) {
+    document.getElementById('apps-tbody').innerHTML = `<tr><td colspan="4" style="text-align:center;padding:1.5rem;color:var(--tx-3);">Backend offline — run server/app.py</td></tr>`;
+  }
+}
+loadRecentApps();
+</script>
+</body>
+</html>

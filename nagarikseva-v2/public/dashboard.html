@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — NagarikSeva</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .dash-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 1.25rem; margin-bottom: 1.75rem; }
+    .dash-row-2 { display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
+    .dash-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 1.5rem; box-shadow: var(--sh-sm); }
+    .panel-title { font-family: 'Inter',sans-serif; font-size: 14px; font-weight: 600; color: var(--navy); margin-bottom: 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+    .panel-title-right { font-size: 11px; font-weight: 400; color: var(--tx-3); }
+    /* KPI */
+    .kpi-icon-big { width: 48px; height: 48px; border-radius: var(--r-md); display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+    /* Timeline */
+    .tl { display: flex; flex-direction: column; gap: 0; }
+    .tl-item { display: flex; gap: 12px; padding-bottom: 14px; position: relative; }
+    .tl-item::before { content:''; position:absolute; left:11px; top:24px; bottom:0; width:1.5px; background:var(--border-lt); }
+    .tl-item:last-child::before { display:none; }
+    .tl-dot { width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #fff; margin-top: 2px; }
+    .tl-body { flex: 1; }
+    .tl-title { font-size: 13px; font-weight: 600; color: var(--tx-1); }
+    .tl-meta { font-size: 11px; color: var(--tx-3); margin-top: 2px; }
+    /* Donut */
+    .donut-section { display: flex; flex-direction: column; align-items: center; gap: 1.25rem; }
+    .donut-legend { width: 100%; display: flex; flex-direction: column; gap: 7px; }
+    .dl-row { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+    .dl-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .dl-label { color: var(--tx-2); flex: 1; }
+    .dl-pct { font-weight: 700; color: var(--navy); }
+    /* Progress rings */
+    .rings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .ring-item { text-align: center; }
+    .ring-label { font-size: 11px; color: var(--tx-3); margin-top: 5px; font-weight: 500; }
+    /* Mini table */
+    .mini-table { width: 100%; border-collapse: collapse; }
+    .mini-table th { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--tx-3); padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+    .mini-table td { font-size: 12px; color: var(--tx-2); padding: 9px 10px; border-bottom: 1px solid var(--border-lt); }
+    .mini-table tr:last-child td { border: none; }
+    .mini-table tr:hover td { background: var(--surface2); }
+    /* AI Health bars */
+    .health-bars { display: flex; flex-direction: column; gap: 12px; }
+    .hb-row { }
+    .hb-header { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+    .hb-label { color: var(--tx-2); font-weight: 500; }
+    .hb-pct { font-weight: 700; }
+    /* Alert */
+    .alert-bar { display: flex; align-items: center; gap: 10px; background: #FEF2F2; border: 1px solid #FECACA; border-radius: var(--r-md); padding: 10px 14px; margin-bottom: 1.5rem; font-size: 13px; color: #7F1D1D; }
+    .alert-bar a { margin-left: auto; font-weight: 700; color: var(--red); white-space: nowrap; }
+    /* Revenue chart */
+    .rev-chart { display: flex; align-items: flex-end; gap: 5px; height: 100px; }
+    .rc-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .rc-bar { width: 100%; border-radius: 3px 3px 0 0; min-height: 3px; transition: height .8s ease; }
+    .rc-lbl { font-size: 9px; color: var(--tx-4); }
+    .rc-val { font-size: 9px; font-weight: 600; color: var(--tx-3); }
+  </style>
+</head>
+<body>
+<script src="js/nav.js"></script>
+
+<div class="page-header">
+  <div class="page-header-inner">
+    <div class="breadcrumb"><a href="index.html">Home</a><span class="sep">›</span><span>Dashboard</span></div>
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+      <div>
+        <h1>Governance Analytics Dashboard</h1>
+        <p>Real-time overview of service delivery, grievances, and department performance.</p>
+      </div>
+      <div class="live-dot" style="margin-top:.5rem;">Live · Updated <span id="last-update">just now</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- Alert -->
+  <div class="alert-bar" id="alert-bar">
+    🚨 <strong>Emergency:</strong> Complaints pending escalation — Water pipe burst (Begumpet), Road collapse (Gachibowli)
+    <a href="grievance.html">View All →</a>
+  </div>
+
+  <!-- KPI cards -->
+  <div class="dash-grid">
+    <div class="kpi">
+      <div class="kpi-icon-big" style="background:#EEF2FF;">📋</div>
+      <div class="kpi-body">
+        <div class="kpi-label">Total Applications</div>
+        <div class="kpi-num" id="k-apps" style="color:var(--navy);">—</div>
+        <div class="kpi-delta delta-up" id="k-apps-delta">Loading…</div>
+      </div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-icon-big" style="background:#ECFDF5;">✅</div>
+      <div class="kpi-body">
+        <div class="kpi-label">Approved</div>
+        <div class="kpi-num" id="k-resolved" style="color:var(--teal);">—</div>
+        <div class="kpi-delta delta-up">Applications approved</div>
+      </div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-icon-big" style="background:#FFFBEB;">⏳</div>
+      <div class="kpi-body">
+        <div class="kpi-label">Open Grievances</div>
+        <div class="kpi-num" id="k-open" style="color:var(--amber);">—</div>
+        <div class="kpi-delta delta-dn">Needs resolution</div>
+      </div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-icon-big" style="background:var(--gold-pale);">💰</div>
+      <div class="kpi-body">
+        <div class="kpi-label">Tax Collected (₹)</div>
+        <div class="kpi-num" id="k-tax" style="color:var(--navy);">—</div>
+        <div class="kpi-delta delta-up">Via online portal</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 1 -->
+  <div class="dash-row-2">
+    <!-- Dept Performance -->
+    <div class="panel">
+      <div class="panel-title">📊 Department Complaint Resolution Rate <span class="panel-title-right">May 2025</span></div>
+      <div class="h-bar" id="dept-bars">
+        <div class="h-bar-row"><div class="h-bar-label">GHMC Roads</div><div class="h-bar-track"><div class="h-bar-fill" style="width:0%;background:#1E3A8A;" data-target="88"></div></div><div class="h-bar-val">88%</div></div>
+        <div class="h-bar-row"><div class="h-bar-label">HMWSSB Water</div><div class="h-bar-track"><div class="h-bar-fill" style="width:0%;background:#0C7A6C;" data-target="92"></div></div><div class="h-bar-val">92%</div></div>
+        <div class="h-bar-row"><div class="h-bar-label">GHMC Sanitation</div><div class="h-bar-track"><div class="h-bar-fill" style="width:0%;background:#D4830A;" data-target="76"></div></div><div class="h-bar-val">76%</div></div>
+        <div class="h-bar-row"><div class="h-bar-label">TSSPDCL Electric</div><div class="h-bar-track"><div class="h-bar-fill" style="width:0%;background:#7C3AED;" data-target="84"></div></div><div class="h-bar-val">84%</div></div>
+        <div class="h-bar-row"><div class="h-bar-label">GHMC Health</div><div class="h-bar-track"><div class="h-bar-fill" style="width:0%;background:#C0392B;" data-target="95"></div></div><div class="h-bar-val">95%</div></div>
+        <div class="h-bar-row"><div class="h-bar-label">Town Planning</div><div class="h-bar-track"><div class="h-bar-fill" style="width:0%;background:#0891B2;" data-target="61"></div></div><div class="h-bar-val">61%</div></div>
+        <div class="h-bar-row"><div class="h-bar-label">Revenue Wing</div><div class="h-bar-track"><div class="h-bar-fill" style="width:0%;background:#0D9488;" data-target="79"></div></div><div class="h-bar-val">79%</div></div>
+      </div>
+    </div>
+    <!-- Complaint Categories Donut -->
+    <div class="panel">
+      <div class="panel-title">🗂️ Complaint Categories</div>
+      <div class="donut-section">
+        <svg width="110" height="110" viewBox="0 0 110 110">
+          <circle cx="55" cy="55" r="40" fill="none" stroke="#1E3A8A" stroke-width="18" stroke-dasharray="88 251" stroke-dashoffset="0" transform="rotate(-90 55 55)"/>
+          <circle cx="55" cy="55" r="40" fill="none" stroke="#0C7A6C" stroke-width="18" stroke-dasharray="58 251" stroke-dashoffset="-88" transform="rotate(-90 55 55)"/>
+          <circle cx="55" cy="55" r="40" fill="none" stroke="#C8892A" stroke-width="18" stroke-dasharray="45 251" stroke-dashoffset="-146" transform="rotate(-90 55 55)"/>
+          <circle cx="55" cy="55" r="40" fill="none" stroke="#7C3AED" stroke-width="18" stroke-dasharray="35 251" stroke-dashoffset="-191" transform="rotate(-90 55 55)"/>
+          <circle cx="55" cy="55" r="40" fill="none" stroke="#C0392B" stroke-width="18" stroke-dasharray="25 251" stroke-dashoffset="-226" transform="rotate(-90 55 55)"/>
+          <text x="55" y="52" text-anchor="middle" font-size="14" font-weight="700" fill="#0D2146" font-family="Playfair Display,serif" id="donut-total">—</text>
+          <text x="55" y="64" text-anchor="middle" font-size="8" fill="#9CA3AF" font-family="Inter,sans-serif">total</text>
+        </svg>
+        <div class="donut-legend">
+          <div class="dl-row"><div class="dl-dot" style="background:#1E3A8A;"></div><span class="dl-label">Roads & Infra</span><span class="dl-pct">35%</span></div>
+          <div class="dl-row"><div class="dl-dot" style="background:#0C7A6C;"></div><span class="dl-label">Sanitation</span><span class="dl-pct">23%</span></div>
+          <div class="dl-row"><div class="dl-dot" style="background:#C8892A;"></div><span class="dl-label">Utilities</span><span class="dl-pct">18%</span></div>
+          <div class="dl-row"><div class="dl-dot" style="background:#7C3AED;"></div><span class="dl-label">Town Planning</span><span class="dl-pct">14%</span></div>
+          <div class="dl-row"><div class="dl-dot" style="background:#C0392B;"></div><span class="dl-label">Other</span><span class="dl-pct">10%</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 2 -->
+  <div class="dash-row-3">
+    <!-- SLA Rings -->
+    <div class="panel">
+      <div class="panel-title">🎯 SLA Compliance</div>
+      <div class="rings-grid">
+        <div class="ring-item">
+          <svg width="80" height="80" viewBox="0 0 80 80">
+            <circle cx="40" cy="40" r="30" fill="none" stroke="#EEF2FF" stroke-width="10"/>
+            <circle cx="40" cy="40" r="30" fill="none" stroke="#1E3A8A" stroke-width="10" stroke-dasharray="168 188" stroke-linecap="round" transform="rotate(-90 40 40)"/>
+            <text x="40" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="#1E3A8A" font-family="Inter,sans-serif">89%</text>
+          </svg>
+          <div class="ring-label">Permits</div>
+        </div>
+        <div class="ring-item">
+          <svg width="80" height="80" viewBox="0 0 80 80">
+            <circle cx="40" cy="40" r="30" fill="none" stroke="#ECFDF5" stroke-width="10"/>
+            <circle cx="40" cy="40" r="30" fill="none" stroke="#0C7A6C" stroke-width="10" stroke-dasharray="173 188" stroke-linecap="round" transform="rotate(-90 40 40)"/>
+            <text x="40" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="#0C7A6C" font-family="Inter,sans-serif">92%</text>
+          </svg>
+          <div class="ring-label">Grievances</div>
+        </div>
+        <div class="ring-item">
+          <svg width="80" height="80" viewBox="0 0 80 80">
+            <circle cx="40" cy="40" r="30" fill="none" stroke="#FFFBEB" stroke-width="10"/>
+            <circle cx="40" cy="40" r="30" fill="none" stroke="#D4830A" stroke-width="10" stroke-dasharray="145 188" stroke-linecap="round" transform="rotate(-90 40 40)"/>
+            <text x="40" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="#D4830A" font-family="Inter,sans-serif">77%</text>
+          </svg>
+          <div class="ring-label">Tax</div>
+        </div>
+        <div class="ring-item">
+          <svg width="80" height="80" viewBox="0 0 80 80">
+            <circle cx="40" cy="40" r="30" fill="none" stroke="#FEF2F2" stroke-width="10"/>
+            <circle cx="40" cy="40" r="30" fill="none" stroke="#C0392B" stroke-width="10" stroke-dasharray="113 188" stroke-linecap="round" transform="rotate(-90 40 40)"/>
+            <text x="40" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="#C0392B" font-family="Inter,sans-serif">60%</text>
+          </svg>
+          <div class="ring-label">Records</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Activity -->
+    <div class="panel">
+      <div class="panel-title">🕐 Live Activity <span class="live-dot" style="font-size:10px;">Live</span></div>
+      <div class="tl" id="activity-feed">
+        <div class="tl-item"><div class="tl-dot" style="background:var(--teal);">✓</div><div class="tl-body"><div class="tl-title">Loading activity…</div><div class="tl-meta">Please wait</div></div></div>
+      </div>
+    </div>
+
+    <!-- AI Health -->
+    <div class="panel">
+      <div class="panel-title">🤖 AI System Health</div>
+      <div class="health-bars">
+        <div class="hb-row">
+          <div class="hb-header"><span class="hb-label">Routing Accuracy</span><span class="hb-pct" style="color:var(--teal);">96.4%</span></div>
+          <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:0%;background:var(--teal);" data-w="96.4"></div></div>
+        </div>
+        <div class="hb-row">
+          <div class="hb-header"><span class="hb-label">NLP Confidence</span><span class="hb-pct" style="color:#1E3A8A;">91.2%</span></div>
+          <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:0%;background:#1E3A8A;" data-w="91.2"></div></div>
+        </div>
+        <div class="hb-row">
+          <div class="hb-header"><span class="hb-label">Portal Uptime</span><span class="hb-pct" style="color:var(--teal);">99.8%</span></div>
+          <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:0%;background:var(--teal);" data-w="99.8"></div></div>
+        </div>
+        <div class="hb-row">
+          <div class="hb-header"><span class="hb-label">API Response</span><span class="hb-pct" style="color:#D4830A;">94.1%</span></div>
+          <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:0%;background:#D4830A;" data-w="94.1"></div></div>
+        </div>
+        <div class="hb-row">
+          <div class="hb-header"><span class="hb-label">DB Query Speed</span><span class="hb-pct" style="color:var(--teal);">98.3%</span></div>
+          <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:0%;background:var(--teal);" data-w="98.3"></div></div>
+        </div>
+      </div>
+      <div class="info-box info-box-teal" style="margin-top:1rem;margin-bottom:0;">
+        ✅ All systems operational. Last incident: 12 days ago.
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 3 -->
+  <div class="dash-row-2">
+    <!-- Revenue Chart -->
+    <div class="panel">
+      <div class="panel-title">💰 Revenue Collection — FY 2025–26 (₹ Lakhs) <span class="panel-title-right">Target: ₹500L</span></div>
+      <div class="rev-chart">
+        <div class="rc-col"><div class="rc-val">38L</div><div class="rc-bar" style="height:76px;background:#1E3A8A;"></div><div class="rc-lbl">Apr</div></div>
+        <div class="rc-col"><div class="rc-val">42L</div><div class="rc-bar" style="height:84px;background:var(--teal);"></div><div class="rc-lbl">May</div></div>
+        <div class="rc-col"><div class="rc-val">—</div><div class="rc-bar" style="height:3px;background:var(--border);"></div><div class="rc-lbl">Jun</div></div>
+        <div class="rc-col"><div class="rc-val">—</div><div class="rc-bar" style="height:3px;background:var(--border);"></div><div class="rc-lbl">Jul</div></div>
+        <div class="rc-col"><div class="rc-val">—</div><div class="rc-bar" style="height:3px;background:var(--border);"></div><div class="rc-lbl">Aug</div></div>
+        <div class="rc-col"><div class="rc-val">—</div><div class="rc-bar" style="height:3px;background:var(--border);"></div><div class="rc-lbl">Sep</div></div>
+        <div class="rc-col"><div class="rc-val">—</div><div class="rc-bar" style="height:3px;background:var(--border);"></div><div class="rc-lbl">Oct</div></div>
+        <div class="rc-col"><div class="rc-val">—</div><div class="rc-bar" style="height:3px;background:var(--border);"></div><div class="rc-lbl">Nov</div></div>
+        <div class="rc-col"><div class="rc-val">—</div><div class="rc-bar" style="height:3px;background:var(--border);"></div><div class="rc-lbl">Dec</div></div>
+        <div class="rc-col"><div class="rc-val">—</div><div class="rc-bar" style="height:3px;background:var(--border);"></div><div class="rc-lbl">Jan</div></div>
+        <div class="rc-col"><div class="rc-val">—</div><div class="rc-bar" style="height:3px;background:var(--border);"></div><div class="rc-lbl">Feb</div></div>
+        <div class="rc-col"><div class="rc-val">—</div><div class="rc-bar" style="height:3px;background:var(--border);"></div><div class="rc-lbl">Mar</div></div>
+      </div>
+      <div style="display:flex;gap:1.5rem;margin-top:1rem;font-size:12px;flex-wrap:wrap;">
+        <span><strong style="color:var(--navy);">Target:</strong> ₹500 L</span>
+        <span><strong style="color:var(--teal);">Collected:</strong> ₹80 L (16%)</span>
+        <span><strong style="color:var(--amber);">Remaining:</strong> ₹420 L</span>
+      </div>
+    </div>
+
+    <!-- Tables column -->
+    <div style="display:flex;flex-direction:column;gap:1.5rem;">
+      <!-- Recent Applications -->
+      <div class="panel" style="padding:1.25rem;">
+        <div class="panel-title" style="margin-bottom:.75rem;">📋 Recent Applications</div>
+        <table class="mini-table" id="recent-apps-table">
+          <thead><tr><th>Reference</th><th>Name</th><th>Status</th></tr></thead>
+          <tbody id="recent-apps-body">
+            <tr><td colspan="3" style="text-align:center;padding:1.5rem;color:var(--tx-3);">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <!-- Recent Grievances -->
+      <div class="panel" style="padding:1.25rem;">
+        <div class="panel-title" style="margin-bottom:.75rem;">🚨 Recent Grievances</div>
+        <table class="mini-table" id="recent-grv-table">
+          <thead><tr><th>Ticket</th><th>Area</th><th>Status</th></tr></thead>
+          <tbody id="recent-grv-body">
+            <tr><td colspan="3" style="text-align:center;padding:1.5rem;color:var(--tx-3);">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script src="js/common.js"></script>
+<script>
+async function loadDashboard() {
+  try {
+    const d = await apiFetch('/dashboard');
+
+    // KPIs
+    document.getElementById('k-apps').textContent     = d.apps_total?.toLocaleString('en-IN') || '0';
+    document.getElementById('k-resolved').textContent = d.resolved?.toLocaleString('en-IN') || '0';
+    document.getElementById('k-open').textContent     = d.open_grievances?.toLocaleString('en-IN') || '0';
+    document.getElementById('k-tax').textContent      = d.tax_collected ? '₹' + (d.tax_collected/100).toLocaleString('en-IN') : '₹0';
+    document.getElementById('k-apps-delta').textContent = d.apps_total + ' total in system';
+    document.getElementById('donut-total').textContent  = d.grievances_total || '—';
+
+    // Recent Applications
+    const appsBody = document.getElementById('recent-apps-body');
+    if (d.recent_applications?.length) {
+      appsBody.innerHTML = d.recent_applications.map(a => `<tr>
+        <td><strong style="font-size:11px;">${a.ref_number}</strong></td>
+        <td style="max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${a.name}</td>
+        <td>${pill(a.status)}</td>
+      </tr>`).join('');
+    } else {
+      appsBody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--tx-3);padding:1rem;">No applications yet.</td></tr>';
+    }
+
+    // Recent Grievances
+    const grvBody = document.getElementById('recent-grv-body');
+    if (d.recent_grievances?.length) {
+      grvBody.innerHTML = d.recent_grievances.map(g => `<tr>
+        <td><strong style="font-size:11px;">${g.ticket_no}</strong></td>
+        <td style="max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${g.area || '—'}</td>
+        <td>${pill(g.status)}</td>
+      </tr>`).join('');
+    } else {
+      grvBody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--tx-3);padding:1rem;">No grievances yet.</td></tr>';
+    }
+
+    // Activity Feed
+    const feed = document.getElementById('activity-feed');
+    const feedItems = [];
+    if (d.recent_applications?.length) {
+      d.recent_applications.slice(0,3).forEach(a => feedItems.push({
+        color: a.status === 'Approved' ? 'var(--teal)' : '#D4830A',
+        icon: a.status === 'Approved' ? '✓' : '⏳',
+        title: `${a.service_type} — ${a.status}`,
+        meta: `${a.ref_number} · ${timeAgo(a.created_at)}`
+      }));
+    }
+    if (d.recent_grievances?.length) {
+      d.recent_grievances.slice(0,3).forEach(g => feedItems.push({
+        color: g.severity === 'Emergency' || g.severity === 'High' ? 'var(--red)' : '#D4830A',
+        icon: '!',
+        title: `Grievance Filed — ${g.area || 'Unknown area'}`,
+        meta: `${g.ticket_no} · ${timeAgo(g.created_at)}`
+      }));
+    }
+    if (!feedItems.length) feedItems.push({ color: 'var(--tx-3)', icon: 'i', title: 'No recent activity', meta: 'Submit an application or grievance' });
+
+    feed.innerHTML = feedItems.slice(0,6).map(f => `
+      <div class="tl-item">
+        <div class="tl-dot" style="background:${f.color};">${f.icon}</div>
+        <div class="tl-body">
+          <div class="tl-title">${f.title}</div>
+          <div class="tl-meta">${f.meta}</div>
+        </div>
+      </div>
+    `).join('');
+
+    document.getElementById('last-update').textContent = 'just now';
+
+  } catch(e) {
+    // Show offline state
+    ['k-apps','k-resolved','k-open','k-tax'].forEach(id => {
+      document.getElementById(id).textContent = '—';
+    });
+    document.getElementById('recent-apps-body').innerHTML = `<tr><td colspan="3" style="text-align:center;padding:1rem;color:var(--tx-3);">Backend offline</td></tr>`;
+    document.getElementById('recent-grv-body').innerHTML  = `<tr><td colspan="3" style="text-align:center;padding:1rem;color:var(--tx-3);">Run: python server/app.py</td></tr>`;
+    document.getElementById('activity-feed').innerHTML = `<div class="tl-item"><div class="tl-dot" style="background:var(--red);">!</div><div class="tl-body"><div class="tl-title">Backend server offline</div><div class="tl-meta">Run: python server/app.py</div></div></div>`;
+  }
+}
+
+// Animate bars
+function animateBars() {
+  // Horizontal dept bars
+  document.querySelectorAll('.h-bar-fill[data-target]').forEach(el => {
+    setTimeout(() => { el.style.width = el.dataset.target + '%'; }, 300);
+  });
+  // Progress bars (AI health)
+  document.querySelectorAll('.progress-bar-fill[data-w]').forEach(el => {
+    setTimeout(() => { el.style.width = el.dataset.w + '%'; }, 400);
+  });
+}
+
+loadDashboard();
+animateBars();
+
+// Auto-refresh every 30s
+setInterval(loadDashboard, 30000);
+</script>
+</body>
+</html>
